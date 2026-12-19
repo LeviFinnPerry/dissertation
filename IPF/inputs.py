@@ -1,10 +1,9 @@
 # Imports
-import pandas as pd
 import numpy as np
 
 class InputIPF:
     def __init__(self):
-        self.conds = ["Anxiety", "Depression", "ADHD"]
+        self.conds = {"Anxiety": 0, "Depression": 1, "ADHD": 2}
         self.p_conds = {
             "p_anx":{"value": 0.112, "ci_low": 0.108, "ci_high": 0.116},
             "p_dep":{"value": 0.163, "ci_low": 0.158, "ci_high": 0.168},
@@ -34,7 +33,7 @@ class InputIPF:
     def resolve_n(self, pair_cond):
         """Calculate the effective sample size for an input from SE, if no n
         Args:
-            pair_cond (dict): pairwise condition probabilites and n and SE
+            pair_cond (dict): pairwise condition correlations, n and SE
         Returns:
             int: n
         """
@@ -43,10 +42,12 @@ class InputIPF:
         return self.n_from_se(pair_cond["value"], pair_cond["se"])
             
     def update_inputs(self):
-        self.pair_conds = {
-            key: self.resolve_n(pair_cond)
-            for key, pair_cond in self.pair_conds.items()
-        }
-            
+        """Updates the inputs where n is none
+        """
+        for pair_cond in self.pair_conds.values():
+            pair_cond["n"] = self.resolve_n(pair_cond)
+        
+i = InputIPF()
+print(i.pair_conds.items()) 
     
     
