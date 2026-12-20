@@ -3,7 +3,6 @@ import numpy as np
 
 class InputIPF:
     def __init__(self):
-        self.conds = {"Anxiety": 0, "Depression": 1, "ADHD": 2}
         self.p_conds = {
             "p_anx":{"value": 0.112, "ci_low": 0.108, "ci_high": 0.116},
             "p_dep":{"value": 0.163, "ci_low": 0.158, "ci_high": 0.168},
@@ -48,6 +47,5 @@ class InputIPF:
             pair_cond["n"] = self.resolve_n(pair_cond)
         
 i = InputIPF()
-print(i.pair_conds.items()) 
     
     
