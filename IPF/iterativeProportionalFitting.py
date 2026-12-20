@@ -70,4 +70,10 @@ class IPF:
             }
         )
         
+    def ipf_iteration(self):
+        pass
+    
+    def final_table(self, cycle):
+        pass
+        
     
