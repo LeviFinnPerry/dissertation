@@ -89,6 +89,3 @@ class PairwiseComorbidity:
         self.t_anx_adhd = self.set_table("ADHD", "Anxiety", self.get_value("p_adhd"), self.get_value("p_anx"), self.p_anx_adhd)
         self.t_dep_adhd = self.set_table("ADHD", "Depression", self.get_value("p_adhd"), self.get_value("p_dep"), self.p_dep_adhd)
     
-i = InputIPF()
-p = PairwiseComorbidity(i.p_conds, i.pair_conds)
-print(p.t_dep_adhd)

@@ -1,4 +1,7 @@
 import pandas as pd
+from factor import Factors
+from cycle import Cycles
+from deviations import Deviations
 
 class IPF:
     def __init__(self, ind_table, t_anx_dep, t_anx_adhd, t_dep_adhd):
@@ -13,10 +16,16 @@ class IPF:
         self.anx_dep = t_anx_dep
         self.anx_adhd = t_anx_adhd
         self.dep_adhd = t_dep_adhd
+        
         self.m_anx = [0, 0, 1, 1]
         self.m_dep = [0, 1, 0, 1]
         
+        self.factor = Factors()
+        self.cycle = Cycles()
+        self.dev = Deviations()
+        
         self.base_table = self.base_ipf_table()
+        self.ipf_table = self.base_table.copy()
         
     def ipf_value(self, n_anx, n_dep, n_adhd):
         """Creates a mask to return specific value for ipf table
@@ -69,11 +78,71 @@ class IPF:
                 "Total": total,
             }
         )
-        
-    def ipf_iteration(self):
-        pass
-    
+           
+    def pairwise(self):
+        """Formats pairwise tables information as a list
+        Returns:
+            list: pairwise tables for deviations
+        """
+        return [
+                ("Anx Dep dev", "Anxiety", "Depression", self.anx_dep),
+                ("Anx ADHD dev", "Anxiety", "ADHD", self.anx_adhd),
+                ("Dep ADHD dev", "Depression", "ADHD", self.dep_adhd)
+            ]
+            
     def final_table(self, cycle):
-        pass
-        
+        """Final table formatting
+        Args:
+            cycle (DataFrame): final cycle in fitting
+        Returns:
+            DataFrame: final table
+        """
+        rows = []
+            
+        for anxiety, depression in zip(self.m_anx, self.m_dep, cycle):
+            cycle_row = self.get_cycle_row(self.m_anx, self.m_dep, cycle)
+            for adhd in [0, 1]:
+                rows.append(
+                    {
+                        "Anxiety": anxiety,
+                        "Depression": depression,
+                        "ADHD": adhd,
+                        "Total": cycle_row[f"ADHD: {adhd}"]
+                    }
+                )
+        return pd.DataFrame(rows)
+            
+    def save_iterations(self, deviations, cycle_3):
+        """Save iterations and create final table
+        Args:
+            deviations (list): deviations of each cycle fitting
+            cycle_3 (DataFrame): final fitted cycle
+        """
+        self.dev = pd.concat(deviations)
+        self.final_table = self.final_table(cycle_3)
     
+    def ipf_iteration(self):
+        """Runs ipf iterations until deviation threshold is met"""
+        current_table = self.base_ipf_table()
+        deviations = []
+        
+        for iteration in range(1, 10):
+            ipf_table = current_table
+            f_anx_dep = self.factor.calculate_factor("Anxiety", "Depression", ipf_table, self.anx_dep)
+            cycle_1 = self.cycle.first_cycle(ipf_table, f_anx_dep)
+            f_anx_adhd = self.factor.calculate_factor("Anxiety", "ADHD", ipf_table, self.anx_adhd)
+            cycle_2 = self.cycle.second_cycle(cycle_1, f_anx_adhd)
+            f_dep_adhd = self.factor.calculate_factor("Depression", "ADHD", ipf_table, self.dep_adhd)
+            cycle_3 = self.cycle.third_cycle(cycle_2, f_dep_adhd)
+            
+            iteration_deviations = self.dev.calculate_deviations(iteration, cycle_3, self.pairwise(), self.factor)
+            deviations.append(iteration_deviations)
+            self.cycle.store_cycles(cycle_1, cycle_2, cycle_3)
+            
+            current_table = cycle_3
+            
+            if iteration_deviations.le(1e-5).all().all():
+                break
+        
+        self.save_iterations(deviations, cycle_3)
+        

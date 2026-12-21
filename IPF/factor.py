@@ -1,6 +1,6 @@
 import pandas as pd
 
-class Factor:
+class Factors:
     def __init__(self):
         self.cond_options = {
             "Anxiety": [0, 1],
@@ -64,7 +64,7 @@ class Factor:
         
         return factors
     
-    def calculate_factors(self, j_label, jj_label, ipf_table, j_jj):
+    def calculate_factor(self, j_label, jj_label, ipf_table, j_jj):
         """Calculates and stores the factors to multiply the ipf table by
         Args:
             j_label (string): condition c_j name

@@ -46,6 +46,5 @@ class InputIPF:
         for pair_cond in self.pair_conds.values():
             pair_cond["n"] = self.resolve_n(pair_cond)
         
-i = InputIPF()
     
     
