@@ -99,8 +99,8 @@ class IPF:
         """
         rows = []
             
-        for anxiety, depression in zip(self.m_anx, self.m_dep, cycle):
-            cycle_row = self.get_cycle_row(self.m_anx, self.m_dep, cycle)
+        for anxiety, depression in zip(self.m_anx, self.m_dep):
+            cycle_row = self.cycle.get_cycle_row(anxiety, depression, cycle)
             for adhd in [0, 1]:
                 rows.append(
                     {
@@ -119,29 +119,28 @@ class IPF:
             cycle_3 (DataFrame): final fitted cycle
         """
         self.dev = pd.concat(deviations)
-        self.final_table = self.final_table(cycle_3)
+        self.final_ipf = self.final_table(cycle_3)
     
-    def ipf_iteration(self):
+    def ipf_iterations(self):
         """Runs ipf iterations until deviation threshold is met"""
-        current_table = self.base_ipf_table()
+        current_table = self.ipf_table.copy()
         deviations = []
         
-        for iteration in range(1, 10):
-            ipf_table = current_table
-            f_anx_dep = self.factor.calculate_factor("Anxiety", "Depression", ipf_table, self.anx_dep)
-            cycle_1 = self.cycle.first_cycle(ipf_table, f_anx_dep)
-            f_anx_adhd = self.factor.calculate_factor("Anxiety", "ADHD", ipf_table, self.anx_adhd)
+        for iteration in range(1, 20):
+            f_anx_dep = self.factor.calculate_factor("Anxiety", "Depression", current_table, self.anx_dep)
+            cycle_1 = self.cycle.first_cycle(current_table, f_anx_dep)
+            f_anx_adhd = self.factor.calculate_factor("Anxiety", "ADHD", cycle_1, self.anx_adhd)
             cycle_2 = self.cycle.second_cycle(cycle_1, f_anx_adhd)
-            f_dep_adhd = self.factor.calculate_factor("Depression", "ADHD", ipf_table, self.dep_adhd)
+            f_dep_adhd = self.factor.calculate_factor("Depression", "ADHD", cycle_2, self.dep_adhd)
             cycle_3 = self.cycle.third_cycle(cycle_2, f_dep_adhd)
             
             iteration_deviations = self.dev.calculate_deviations(iteration, cycle_3, self.pairwise(), self.factor)
             deviations.append(iteration_deviations)
             self.cycle.store_cycles(cycle_1, cycle_2, cycle_3)
             
-            current_table = cycle_3
+            current_table = cycle_3.copy()
             
-            if iteration_deviations.le(1e-5).all().all():
+            if iteration_deviations.le(1e-05).all().all():
                 break
         
         self.save_iterations(deviations, cycle_3)

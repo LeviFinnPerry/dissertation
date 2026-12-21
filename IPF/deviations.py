@@ -24,7 +24,7 @@ class Deviations:
         Returns:
             DataFrame: devations for the iteration
         """
-        deviations = []
+        deviations = {}
         
         for name, j_label, jj_label, t_pair in t_pairwise:
             estimates = factor.estimates(j_label, jj_label, cycle)

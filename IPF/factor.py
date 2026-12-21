@@ -45,7 +45,7 @@ class Factors:
         
         for j_value in self.cond_options[j_label]:
             for jj_value in self.cond_options[jj_label]:
-                goals.append(j_jj.iloc[j_value, jj_value])
+                goals.append(j_jj.iloc[jj_value, j_value])
         
         return goals
     

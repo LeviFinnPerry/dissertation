@@ -7,17 +7,6 @@ class Cycles:
         self.cycle_2_history = []
         self.cycle_3_history = []
     
-    def select_cycle(self, cycle, i, j):
-        """Selects a cell from the cycle dataframe
-        Args:
-            cycle (DataFrame): current cycle
-            i (int): row index
-            j (int): column index
-        Returns:
-            float: value at point in cycle
-        """
-        return cycle.iloc[i, j]
-    
     def select_factor(self, f_table, i):
         """Selects corresponding factor calculated
         Args:
@@ -36,7 +25,7 @@ class Cycles:
             DataFrame: updated cycle
         """
         for i in range(4):
-            self.select_cycle(cycle, i, 4) = self.select_cycle(cycle, i, 2) + self.select_cycle(cycle, i, 3) 
+            cycle.iloc[i, 4] = cycle.iloc[i, 2] + cycle.iloc[i, 3]
         return cycle
     
     def first_cycle(self, ipf_table, f_anx_dep):
@@ -50,8 +39,8 @@ class Cycles:
         first_cycle = ipf_table.copy()
         
         for i in range(4):
-            self.select_cycle(first_cycle, i, 2) *= self.select_factor(f_anx_dep, i)
-            self.select_cycle(first_cycle, i, 3) *= self.select_factor(f_anx_dep, i)
+            first_cycle.iloc[i, 2] *= self.select_factor(f_anx_dep, i)
+            first_cycle.iloc[i, 3] *= self.select_factor(f_anx_dep, i)
         
         first_cycle = self.update_totals(first_cycle)
         return first_cycle
@@ -67,8 +56,8 @@ class Cycles:
         second_cycle = first_cycle.copy()
         
         for i, j in zip(range(4), [0, 0, 2, 2]):
-            self.select_cycle(second_cycle, i, 2) *= self.select_factor(f_anx_adhd, j)
-            self.select_cycle(second_cycle, i, 3) *= self.select_factor(f_anx_adhd, j + 1)
+            second_cycle.iloc[i, 2] *= self.select_factor(f_anx_adhd, j)
+            second_cycle.iloc[i, 3] *= self.select_factor(f_anx_adhd, j + 1)
         
         second_cycle = self.update_totals(second_cycle)
         return second_cycle
@@ -85,8 +74,8 @@ class Cycles:
         third_cycle = second_cycle.copy()
         
         for i, j in zip(range(4), [0, 2, 0, 2]):
-            self.select_cycle(third_cycle, i, 2) *= self.select_factor(f_dep_adhd, j)
-            self.select_cycle(third_cycle, i, 2) *= self.select_factor(f_dep_adhd, j + 1)
+            third_cycle.iloc[i, 2] *= self.select_factor(f_dep_adhd, j)
+            third_cycle.iloc[i, 3] *= self.select_factor(f_dep_adhd, j + 1)
         
         third_cycle = self.update_totals(third_cycle)
         return third_cycle
