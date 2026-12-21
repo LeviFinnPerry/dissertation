@@ -1,5 +1,4 @@
 import pandas as pd
-from inputs import InputIPF
 
 class Independence:
     def __init__(self, p_conds):

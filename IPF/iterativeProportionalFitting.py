@@ -1,7 +1,7 @@
 import pandas as pd
-from factor import Factors
-from cycle import Cycles
-from deviations import Deviations
+from IPF.factor import Factors
+from IPF.cycle import Cycles
+from IPF.deviations import Deviations
 
 class IPF:
     def __init__(self, ind_table, t_anx_dep, t_anx_adhd, t_dep_adhd):
@@ -121,12 +121,12 @@ class IPF:
         self.dev = pd.concat(deviations)
         self.final_ipf = self.final_table(cycle_3)
     
-    def ipf_iterations(self):
+    def ipf_iterations(self, threshold=1e-5, max_iterations=100):
         """Runs ipf iterations until deviation threshold is met"""
         current_table = self.ipf_table.copy()
         deviations = []
         
-        for iteration in range(1, 20):
+        for iteration in range(1, max_iterations + 1):
             f_anx_dep = self.factor.calculate_factor("Anxiety", "Depression", current_table, self.anx_dep)
             cycle_1 = self.cycle.first_cycle(current_table, f_anx_dep)
             f_anx_adhd = self.factor.calculate_factor("Anxiety", "ADHD", cycle_1, self.anx_adhd)
@@ -140,7 +140,7 @@ class IPF:
             
             current_table = cycle_3.copy()
             
-            if iteration_deviations.le(1e-05).all().all():
+            if iteration_deviations.le(threshold).all().all():
                 break
         
         self.save_iterations(deviations, cycle_3)

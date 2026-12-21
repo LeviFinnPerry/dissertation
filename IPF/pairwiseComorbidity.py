@@ -1,6 +1,5 @@
 import pandas as pd
 import numpy as np
-from inputs import InputIPF
 
 class PairwiseComorbidity:
     def __init__(self, p_conds, pair_conds):
