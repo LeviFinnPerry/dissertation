@@ -40,6 +40,8 @@ class InputSC:
         (1,0,0), (1,0,1),
         (1,1,0), (1,1,1)
     ])
+    
+    PAIRS = [(0, 1, 2), (0, 2, 1), (1, 2, 0)]
 
     def __init__(self, ipf_table:pd.DataFrame):
         """Initialise inputs for screening scale correlation
