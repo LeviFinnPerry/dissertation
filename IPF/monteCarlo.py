@@ -19,8 +19,15 @@ class MonteCarloIPF:
         self.rng = np.random.default_rng(seed=1606009)
         self.threshold = threshold
         self.max_iterations = max_iterations
-        
+        self.ipf_table = self.initial_result()
         self.monte_carlo(b)
+        
+    def initial_result(self):
+        "Result table from IPF without changing parameters"
+        pair = PairwiseComorbidity(self.inp.p_conds, self.inp.pair_conds)
+        ind = Independence(self.inp.p_conds)
+        ipf = IPF(ind.t_ind, pair.t_anx_dep, pair.t_anx_adhd, pair.t_dep_adhd)
+        return ipf.ipf_table
 
     def beta_from_n(self, p, n):
         """Draws proportion using a beta distribution
@@ -156,7 +163,8 @@ class MonteCarloIPF:
             rejected_inputs (int): Number of draws failed from inputs out of range
             rejected_convergence (int): Number of draws failed from not converging
         """
-        print(summary.to_string(index=False))
+        print(f"Initial IPF Result: \n {self.ipf_table.to_string(index=False)}")
+        print(f"Monte Carlo Result: \n {summary.to_string(index=False)}")
         print(f"Accepted: {len(results)}")
         print(f"Rejected (pairwise): {rejected_inputs}")
         print(f"Rejected (convergence): {rejected_convergence}")
