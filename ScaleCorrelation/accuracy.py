@@ -14,6 +14,10 @@ class Accuracy:
         self.scales = scales
         self.combs = combinations
         
+        self.p = self.positive_rate()
+        self.q = self.negative_rate(self.p)
+        self.result_probs = self.result_probability(self.p, self.q)
+        
     def positive_rate(self):
         """Positivity rate of screening scale
            p_j(c) = Se_j if c_j = 1, 1 - sp_j if c_j = 0
