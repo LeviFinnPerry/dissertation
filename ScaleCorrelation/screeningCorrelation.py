@@ -57,7 +57,7 @@ class ScreeningCorrelation:
             rho (dict): Pairwise correlations 
         Returns:
             dict: Results
-            string: rejection reason
+            dict: rejection reasons
         """
         if not self.check.valid(se, sp):
             return None, "Invalid Se/Sp"
