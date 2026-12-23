@@ -17,18 +17,18 @@ class ScreeningCorrelation:
         self.check = Checks(self.inp.COMBINATIONS)
         self.results = self.run(se, sp, rho)
         
-    def checks(self, l, lam, effective_f):
+    def checks(self, l, lam, f):
         """Feasibility checks
         Args:
             l (array): Conditional probabilities of test patterns by condition state
             lam (float): Dependence scaling factor
-            effective_f (dict): overlap fractions
+            f (dict): Raw overlap fractions
         Returns:
             dict: validation results
         """
         return {
             "f<=1": all(
-                self.check.overlap_cap(v) for v in effective_f.values()
+                self.check.overlap_cap(v) for v in f.values()
             ),
             "P>=0": self.check.non_negative(l),
             "cols=1": self.check.column_sum(l),
@@ -68,10 +68,7 @@ class ScreeningCorrelation:
         
         lam = self.check.lam_max(self.like.t_base, self.cov.phi)
         l = self.like.likelihood(self.cov.phi, lam)
-        effective_f = {
-            pair: lam * value for pair, value in self.cov.f.items()
-        }
-        checks = self.checks(l, lam, effective_f)
+        checks = self.checks(l, lam, self.cov.f)
         reproduced = self.reproduced(l)
         
         return {
@@ -80,7 +77,7 @@ class ScreeningCorrelation:
             "P_0(t)": self.like.t_base @ self.inp.pi,
             "P(t)": l @ self.inp.pi,
             "lambda": lam,
-            "f": effective_f,
+            "f": self.cov.f,
             "checks": checks,
             "reproduced": reproduced
         }, None
