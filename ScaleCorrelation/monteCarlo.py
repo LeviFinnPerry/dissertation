@@ -59,9 +59,9 @@ class MonteCarloSC:
             index: condition-state 
         """
         state_labels = [tuple(state) for state in self.inp.COMBINATIONS]
-        test_states = pd.Index(state_labels, name="Test state", tupleize_cols=False)
+        test_patterns = pd.Index(state_labels, name="Test state", tupleize_cols=False)
         condition_states = pd.Index(state_labels, name="Condition state", tupleize_cols=False)
-        return test_states, condition_states
+        return test_patterns, condition_states
         
     def accuracy(self, tables, single_run):
         """Summarize Monte Carlo probability tables and their intervals.
@@ -78,7 +78,7 @@ class MonteCarloSC:
             DataFrame: P(t) table percentiles
             
         """
-        test_states, condition_states = self.states()
+        test_patterns, condition_states = self.states()
         
         ci = np.percentile(tables, [2.5, 50, 97.5], axis=0)
         pt_draws = tables @ np.asarray(self.inp.pi)
@@ -86,19 +86,19 @@ class MonteCarloSC:
         
         median_table = pd.DataFrame(
             ci[1],
-            index=test_states,
+            index=test_patterns,
             columns=condition_states
         )
         single_run_table = pd.DataFrame(
             single_run["P(t|c)"],
-            index=test_states,
+            index=test_patterns,
             columns=condition_states
         )
         single_pt_table = pd.DataFrame(
             {"P(t)": single_run["P(t)"]},
-            index=test_states
+            index=test_patterns
         )
-        test_state_labels = list(test_states)
+        test_state_labels = list(test_patterns)
         condition_state_labels = list(condition_states)
         ci_table = pd.DataFrame({
             "Test state": [
@@ -117,7 +117,7 @@ class MonteCarloSC:
                 "50th percentile": pt_ci[1],
                 "97.5th percentile": pt_ci[2]
             },
-            index=test_states
+            index=test_patterns
         )
         return ci, median_table, single_run_table, single_pt_table, ci_table, pt_ci, pt_table
     
