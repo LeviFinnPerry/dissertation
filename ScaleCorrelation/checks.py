@@ -1,14 +1,12 @@
 import numpy as np
 
 class Checks:
-    def __init__(self, combinations, tol=1e-10, ):
+    def __init__(self, combinations):
         """Store result patterns and the tolerance used by validation checks
         Args:
             combinations (array): screening result patterns
-            tol (float): tolerance close to zero to avoid zero probabilities
         """
         self.comb = combinations
-        self.tol = tol
         
     def lam_max(self, P_0, phi):
         """Largest phi before probability is negative
@@ -33,17 +31,17 @@ class Checks:
         Returns:
             bool: Whether the fraction is less than or equal to one
         """
-        return bool(f <= 1 + self.tol)
+        return bool(f <= 1)
     
     def non_negative(self, l):
-        """Smallest probability must be positive
+        """Smallest probability must be nonnegative
            P(t|c) >= 0
         Args:
             l (array): Conditional probabilities
         Returns:
             bool: Whether every probability is above near zero.
         """
-        return bool(l.min() >= self.tol)
+        return bool(l.min() >= 0)
     
     def column_sum(self, l):
         """Every condition state's probabilities sum to one

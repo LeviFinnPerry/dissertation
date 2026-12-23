@@ -2,7 +2,7 @@ from scipy.stats import norm, multivariate_normal
 import numpy as np
 
 class Covariance:
-    def __init__(self, p, pi, rho, combinations, pairs):
+    def __init__(self, p, pi, rho, m, combinations, pairs):
         """Store probabilities and scale-dependence inputs.
         Args:
             p (array): positive test probabilities by condition state and screening scale
@@ -17,7 +17,7 @@ class Covariance:
         self.combs = combinations
         self.pairs = pairs
         
-        self.pobs, self.f, self.k, self.phi = self.conditional_dependence_covariance()
+        self.pobs, self.f, self.k, self.phi = self.conditional_dependence_covariance(m)
     
     def overall_positive(self):
         """Overall positivity rate for each screening scale
@@ -157,9 +157,9 @@ class Covariance:
             pobs[(j, jj)] = self.both_positive(P[j], P[jj], j, jj)
             bar_k = self.k_bar(
                 self.total_k(pobs[(j, jj)], P[j], P[jj]),
-                self.between_k(self.p, P[j], P[jj], j, jj)
+                self.between_k(P[j], P[jj], j, jj)
             )
-            M = self.max_k(self.p, j, jj)
+            M = self.max_k(j, jj)
             f[(j, jj)] = self.share_f(bar_k, M)
             k[(j, jj)] = self.state_k(f[(j, jj)], M)
             signs[(j, jj)] = self.pair_sign(j, jj, k)

@@ -16,7 +16,12 @@ class Sampling:
         self.rng = np.random.default_rng(1606009)
         
         self.se_beta, self.sp_beta = self.accuracy_beta()
-        self.se_centre, self.sp_centre = self.se_sp_centre()        
+        self.se_centre, self.sp_centre = self.se_sp_centre()
+        
+    def set_beta(self):
+        for scale in self.scales.values():
+            scale["sensitivity_beta"] = (scale["tp"] + 0.5, scale["fn"] + 0.5)
+            scale["specificity_beta"] = (scale["tn"] + 0.5, scale["fp"] + 0.5)   
         
     def accuracy_beta(self):
         """sensitivity and specificity beta parameters in scale order
@@ -24,6 +29,7 @@ class Sampling:
             list: beta distributed sensitivities
             list: beta distibuted specificities
         """
+        self.set_beta()
         se_beta = [self.scales[s]["sensitivity_beta"] for s in self.scale_order]
         sp_beta = [self.scales[s]["specificity_beta"] for s in self.scale_order]
         return se_beta, sp_beta
@@ -48,12 +54,14 @@ class Sampling:
         """
         return self.rng.beta(a, b)
     
-    def draw_fisher(self):
+    def draw_fisher(self, rho):
         """Draw a correlation on the Fisher z scale using its normal approximation
+        Args:
+            float: Correlation of screening scales
         Returns:
-            array: A normally distributed draw centered at the transformed correlation values.
+            float: A normally distributed draw centered at the transformed correlation.
         """
-        return self.rng.normal(np.arctanh(self.rho), 1 / np.sqrt(self.n_rho - 3))
+        return self.rng.normal(np.arctanh(rho), 1 / np.sqrt(self.n_rho - 3))
     
     def back_transform(self, zr):
         """Convert a Fisher z value back to the correlation scale

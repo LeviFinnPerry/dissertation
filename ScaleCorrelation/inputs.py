@@ -158,7 +158,7 @@ class InputSC:
         """
         se = np.array([self.SCALES[s]["sensitivity"] for s in self.SCALE_ORDER.keys()])
         sp = np.array([self.SCALES[s]["specificity"] for s in self.SCALE_ORDER.keys()])
-        pi = np.array([self.prevalence_estimates().values()])
+        pi = np.asarray(list(self.prevalence_estimates().values()), dtype=float)
         return se, sp, pi
         
         
@@ -170,7 +170,6 @@ class InputSC:
             array: condition prevalences  
         """
         self.scales()
-        self.prevalence_estimates()
         return self.condition_inputs()
 
 

@@ -16,7 +16,7 @@ class Accuracy:
         
         self.p = self.positive_rate()
         self.q = self.negative_rate(self.p)
-        self.result_probs = self.result_probability(self.p, self.q)
+        self.m = self.result_probability(self.p, self.q)
         
     def positive_rate(self):
         """Positivity rate of screening scale
