@@ -1,5 +1,5 @@
 import pandas as pd
-from Bayes.inputs import InputsBayes
+from BayesTheorem.inputs import InputsBayes
 
 class Bayes:
     def __init__(self, ipf_table, single_table, pt_table):

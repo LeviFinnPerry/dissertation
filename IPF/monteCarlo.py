@@ -129,7 +129,7 @@ class MonteCarloIPF:
         Args:
             inputs (dict): drawn prevalence and pairwise estimates
         Returns:
-            ndarray or None: prevalence estimates, or None if IPF cannot converge
+            array or None: prevalence estimates, or None if IPF cannot converge
         """
         p_conds = {}
         for key, entry in self.inp.p_conds.items():
@@ -201,7 +201,8 @@ class MonteCarloIPF:
             b (int): number of draws
             seed (int): random-number generator seed
         Returns:
-            tuple: percentile summary DataFrame and array of accepted draws
+            DataFrame: percentile summary 
+            array: accepted draws
         """
         results = []
         attempts = 0

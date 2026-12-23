@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from Bayes.bayes import Bayes
+from BayesTheorem.bayes import Bayes
 from ScaleCorrelation.screeningCorrelation import ScreeningCorrelation
 
 class MonteCarloBayes:
@@ -20,7 +20,11 @@ class MonteCarloBayes:
         self.posterior_draws = []
         
         self.test_patterns, self.condition_states = mc_sc.states()
+        self.single_posterior = Bayes(mc_sc.ipf_table, mc_sc.output["single_run_table"], mc_sc.output["single_pt_table"]
+        ).posterior
+        self.independent_posterior = self.independent_bayes()
         self.output = self.run()
+        self.print_output()
         
     def prior_table(self, probabilities):
         """Reformat the table to the condensed probability estimates
@@ -98,24 +102,91 @@ class MonteCarloBayes:
         
     
     def correlation_tables(self, result):
-        pass
+        """Format screening correlation tables for likelihood and probabilities
+        Args:
+            result (dict): results
+        Return:
+            DataFrame: likelihood dataframe
+            DataFrame: test probability dataframe"""
+        likelihoods = pd.DataFrame(
+            result["P(t|c)"],
+            index=self.test_patterns,
+            columns=self.condition_states
+        )
+        test_probabilities = pd.DataFrame(
+            {
+                "P(t)": result["P(t)"]
+            }, index=self.test_patterns
+        )
+        return likelihoods, test_probabilities
+
+    def independent_bayes(self):
+        """Calculate a posterior using independent IPF and screening inputs.
+        Returns:
+            DataFrame: Posterior using the independence prior and zero
+                pairwise screening correlations.
+        Raises:
+            RuntimeError: If the independent screening probabilities fail
+                validation.
+        """
+        rho = {pair: 0.0 for pair in self.mc_sc.inp.rho}
+        screening = ScreeningCorrelation(
+            self.mc_ipf.ipf_table,
+            self.mc_sc.inp.se,
+            self.mc_sc.inp.sp,
+            rho
+        )
+        result, reason = screening.results
+
+        if result is None:
+            raise RuntimeError(f"Independent screening run failed: {reason}")
+
+        failed_checks = [
+            name for name, passed in result["checks"].items() if not passed
+        ]
+        if failed_checks:
+            raise RuntimeError(
+                "Independent screening run failed validation: "
+                + ", ".join(failed_checks)
+            )
+
+        likelihoods, test_probabilities = self.correlation_tables(result)
+        return Bayes(
+            self.mc_ipf.ipf_table,
+            likelihoods,
+            test_probabilities
+        ).posterior
     
     def posterior_checks(self):
         """Check the posterior contains valid draws
         Returns: 
-        bool: If valid draws"""
+            bool: If valid draws"""
         if not self.posterior_draws:
             raise RuntimeError(
                 f"No valid Monte Carlo Bayes draws in {self.b}"
                 f"Rejected: {self.rejected}"
             )
-        return True
     
     def as_table(self, values):
-        pass
+        """Table formatting
+        Args:
+            values (dict): table values
+        Returns:
+            DataFrame: formatted table
+        """
+        return pd.DataFrame(
+            values,
+            index=self.test_patterns,
+            columns=self.condition_states
+        )
     
-    def print_output(self, output):
-        pass
+    def print_output(self):
+        """Prints Monte Carlo Bayes output"""
+        print(f"Independent posterior:\n{self.independent_posterior}\n")
+        print(f"Single posterior:\n{self.single_posterior}\n")
+        print(f"Kept: {self.output["n_kept"]}, rejected: {self.output["rejected"]}")
+        print(f"Median posterior \n{self.output["median"]} \n")
+        
     
     def run(self):
         for _ in range(self.b):
@@ -134,5 +205,22 @@ class MonteCarloBayes:
             if not self.likelihood_checks(result, reason):
                 continue
             
-            self.posterior_checks()
+            likehood, test_probability = self.correlation_tables(result)
+            
+            posterior = Bayes(prior, likehood, test_probability)
+        
+            self.posterior_draws.append(posterior.posterior.to_numpy())
+                
+        self.posterior_checks()
 
+        draws = np.asarray(self.posterior_draws, dtype=float)
+        percentiles = np.percentile(draws, [2.5, 50, 97.5], axis=0)
+        
+        return {
+            "draws": draws,
+            "lower": self.as_table(percentiles[0]),
+            "median": self.as_table(percentiles[1]),
+            "upper": self.as_table(percentiles[2]),
+            "n_kept": len(draws),
+            "rejected": self.rejected
+        }
