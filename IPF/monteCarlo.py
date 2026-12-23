@@ -19,15 +19,40 @@ class MonteCarloIPF:
         self.rng = np.random.default_rng(seed=1606009)
         self.threshold = threshold
         self.max_iterations = max_iterations
-        self.ipf_table = self.initial_result()
+        self.ipf_table, self.final_table = self.prevalence_tables()
         self.monte_carlo(b)
         
-    def initial_result(self):
-        "Result table from IPF without changing parameters"
+    def prevalence_tables(self):
+        """Create the starting and fitted prevalence tables.
+        Returns:
+            tuple: Independence starting table and fitted table
+        Raises:
+            RuntimeError: If IPF does not converge.
+        """
         pair = PairwiseComorbidity(self.inp.p_conds, self.inp.pair_conds)
         ind = Independence(self.inp.p_conds)
         ipf = IPF(ind.t_ind, pair.t_anx_dep, pair.t_anx_adhd, pair.t_dep_adhd)
-        return ipf.ipf_table
+        initial_table = ipf.ipf_table.copy()
+        ipf.ipf_iterations(self.threshold, self.max_iterations)
+
+        if ipf.dev.empty or len(ipf.dev) == self.max_iterations:
+            raise RuntimeError(
+                f"IPF did not converge within {self.max_iterations} iterations"
+            )
+
+        fitted_table = ipf.final_ipf.pivot(
+            index=["Anxiety", "Depression"],
+            columns="ADHD",
+            values="Total"
+        )
+        fitted_table = fitted_table.rename(
+            columns={0: "ADHD: 0", 1: "ADHD: 1"}
+        ).reset_index()
+        fitted_table["Total"] = fitted_table["ADHD: 0"] + fitted_table["ADHD: 1"]
+        fitted_table = fitted_table[
+            ["Anxiety", "Depression", "ADHD: 0", "ADHD: 1", "Total"]
+        ]
+        return initial_table, fitted_table
 
     def beta_from_n(self, p, n):
         """Draws proportion using a beta distribution
@@ -164,6 +189,7 @@ class MonteCarloIPF:
             rejected_convergence (int): Number of draws failed from not converging
         """
         print(f"Initial IPF Result: \n {self.ipf_table.to_string(index=False)}")
+        print(f"Fitted IPF Result: \n {self.final_table.to_string(index=False)}")
         print(f"Monte Carlo Result: \n {summary.to_string(index=False)}")
         print(f"Accepted: {len(results)}")
         print(f"Rejected (pairwise): {rejected_inputs}")
