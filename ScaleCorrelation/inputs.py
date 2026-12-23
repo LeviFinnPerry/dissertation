@@ -56,6 +56,7 @@ class InputSC:
             (0, 2): 0.56,
             (1, 2): 0.55
         }
+        self.n_rho = 504
 
     def n_from_ci(self, p, lower, upper):
         """Calculates sample size (n) from confidence interval (CI)
