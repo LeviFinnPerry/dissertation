@@ -123,24 +123,17 @@ class MonteCarloBayes:
     def independent_bayes(self):
         """Calculate a posterior using independent IPF and screening inputs.
         Returns:
-            DataFrame: Posterior using the independence prior and zero
-                pairwise screening correlations.
+            DataFrame: Posterior using the independence prior and zero pairwise screening correlations
         Raises:
-            RuntimeError: If the independent screening probabilities fail
-                validation.
+            RuntimeError: If the independent screening probabilities fails validation
         """
         rho = {pair: 0.0 for pair in self.mc_sc.inp.rho}
-        screening = ScreeningCorrelation(
-            self.mc_ipf.ipf_table,
-            self.mc_sc.inp.se,
-            self.mc_sc.inp.sp,
-            rho
-        )
+        screening = ScreeningCorrelation(self.mc_ipf.ipf_table, self.mc_sc.inp.se, self.mc_sc.inp.sp, rho)
         result, reason = screening.results
 
         if result is None:
             raise RuntimeError(f"Independent screening run failed: {reason}")
-
+ 
         failed_checks = [
             name for name, passed in result["checks"].items() if not passed
         ]

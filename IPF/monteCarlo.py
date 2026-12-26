@@ -20,7 +20,7 @@ class MonteCarloIPF:
         self.threshold = threshold
         self.max_iterations = max_iterations
         self.ipf_table, self.final_table = self.prevalence_tables()
-        self.monte_carlo(b)
+        self.output = self.monte_carlo(b)
         
     def prevalence_tables(self):
         """Create the starting and fitted prevalence tables.
@@ -188,6 +188,8 @@ class MonteCarloIPF:
             rejected_inputs (int): Number of draws failed from inputs out of range
             rejected_convergence (int): Number of draws failed from not converging
         """
+        self.rejected_inputs = rejected_inputs
+        self.rejected_convergence = rejected_convergence
         print(f"Initial IPF Result: \n {self.ipf_table.to_string(index=False)}")
         print(f"Fitted IPF Result: \n {self.final_table.to_string(index=False)}")
         print(f"Monte Carlo Result: \n {summary.to_string(index=False)}")
