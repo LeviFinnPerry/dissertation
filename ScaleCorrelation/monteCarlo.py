@@ -9,7 +9,7 @@ class MonteCarloSC:
         """Get inputs and run the Monte Carlo simulation
         Args:
             ipf_table (DataFrame): Condition prevalence
-            b (int): Number of Monte Carlo draws.
+            b (int, optional): Number of Monte Carlo draws. Defaults to 5000.
         """
         self.ipf_table = ipf_table
         self.b = b
@@ -58,7 +58,7 @@ class MonteCarloSC:
             index: Test state
             index: condition-state 
         """
-        state_labels = [tuple(state) for state in self.inp.COMBINATIONS]
+        state_labels = [tuple(map(int, state)) for state in self.inp.COMBINATIONS]
         test_patterns = pd.Index(state_labels, name="Test state", tupleize_cols=False)
         condition_states = pd.Index(state_labels, name="Condition state", tupleize_cols=False)
         return test_patterns, condition_states

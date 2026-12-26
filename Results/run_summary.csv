@@ -1,0 +1,13 @@
+Phase,Metric,Value
+IPF,accepted,5000
+IPF,rejected_pairwise,0
+IPF,rejected_convergence,0
+Screening,kept,3773
+Screening,rejected,"{'f<=1': 995, 'P>=0': 232}"
+Screening,sensitivity_beta_centres,"[0.8272727272727273, 0.8690476190476191, 0.9114583333333334]"
+Screening,specificity_beta_centres,"[0.8369565217391305, 0.8787037037037037, 0.9567901234567902]"
+Screening,lambda_percentiles,"[0.5609968581726106, 0.6837082229327627, 0.8422258883565357]"
+Screening,widest_cell_interval,0.24934354539509107
+Screening,widest_test_probability_interval,0.11235656354628021
+Bayes,kept,3616
+Bayes,rejected,"{'P>=0': 175, 'f<=1': 1209}"

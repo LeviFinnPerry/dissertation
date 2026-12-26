@@ -182,6 +182,11 @@ class MonteCarloBayes:
         
     
     def run(self):
+        """Run IPF, Screening Correlation and the Bayes calculation,
+           by sampling inputs from the beta distributions and Fisher z scale.
+        Returns:
+            dict: Monte Carlo results
+        """
         for _ in range(self.b):
             ipf_inputs = self.mc_ipf.draw_inputs()
             prevalence = self.mc_ipf.run_pipeline(ipf_inputs)

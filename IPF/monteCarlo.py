@@ -11,9 +11,9 @@ class MonteCarloIPF:
     def __init__(self, threshold=1e-5, max_iterations=100, b=5000):
         """Initialises the inputs
         Args:
-            threshold (float): deviation threshold
-            max_iterations (int): maximum iterations for IPF
-            b (int): number of monte carlo draws
+            threshold (float, optional): deviation threshold. Defaults to 1e-5
+            max_iterations (int, optional): maximum iterations for IPF. Defaults to 100
+            b (int, optional): number of monte carlo draws. Defaults to 5000.
         """
         self.inp = InputIPF()
         self.rng = np.random.default_rng(seed=1606009)
